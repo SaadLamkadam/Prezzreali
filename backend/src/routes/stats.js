@@ -41,11 +41,10 @@ async function computeStats() {
     asinCount,
     cacheCount,
     latestProductUpdate,
-    maltaDeliverableCount,
     productsWithDeliverableCount,
     pricesByMarketplaceRaw,
   ] = await Promise.all([
-    db.collection('products').countDocuments(),
+    db.collection('products').estimatedDocumentCount(),
     db.collection('search_cache').estimatedDocumentCount(),
     // Use products.updatedAt as the freshness signal — reflects actual hydration
     // worker activity. search_cache.cachedAt only updates on search queries, so
@@ -56,18 +55,6 @@ async function computeStats() {
       .sort({ updatedAt: -1 })
       .limit(1)
       .toArray(),
-    // Total price-row count: all rows with a non-null basePrice across all products.
-    // V1 has no confirmed Malta shipping, so counting shippingPrice != null would
-    // always return near-zero. basePrice != null is the correct V1 proxy for
-    // "this row was actually scraped".
-    db.collection('products')
-      .aggregate([
-        { $unwind: '$prices' },
-        { $match: { 'prices.basePrice': { $ne: null } } },
-        { $count: 'n' },
-      ])
-      .toArray()
-      .then((rows) => rows[0]?.n || 0),
     // Unique products with at least one confirmed Malta-deliverable offer.
     // This is the correct denominator for a "X% deliverable" percentage.
     db.collection('products')
@@ -79,8 +66,8 @@ async function computeStats() {
           },
         },
       }),
-    // Per-marketplace price-row counts — rows with a non-null basePrice, grouped
-    // by marketplace. Used in dev to measure catalog coverage per Amazon store.
+    // Single-pass per-marketplace price-row counts — rows with a non-null basePrice, grouped
+    // by marketplace. Total deliverable count is derived directly by summing these.
     db.collection('products')
       .aggregate([
         { $unwind: '$prices' },
@@ -93,6 +80,7 @@ async function computeStats() {
   const pricesByMarketplace = Object.fromEntries(
     pricesByMarketplaceRaw.map(({ _id, count }) => [_id, count]),
   );
+  const maltaDeliverableCount = pricesByMarketplaceRaw.reduce((sum, r) => sum + (r.count || 0), 0);
 
   const lastRefreshIso = latestProductUpdate[0]?.updatedAt
     ? new Date(latestProductUpdate[0].updatedAt).toISOString()

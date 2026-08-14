@@ -123,9 +123,9 @@ describe('runReverificationSweep', () => {
     const calls = [];
     const fakeEnqueue = async (job) => { calls.push(job); };
     const cronRuns = [];
-    // 250 distinct products, each with one flagged marketplace.
+    const count = MAX_ENQUEUE_PER_CYCLE + 50;
     const products = [];
-    for (let i = 0; i < 250; i++) {
+    for (let i = 0; i < count; i++) {
       products.push({
         asin: `B${String(i).padStart(5, '0')}`,
         prices: [{ marketplace: 'DE', needsReverification: true }],

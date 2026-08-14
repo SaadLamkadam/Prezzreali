@@ -17,7 +17,7 @@ import { getDatabase } from '../db/connection.js';
 import { enqueue as enqueueDefault, PRIORITY } from '../services/refreshQueue.js';
 import { logger as defaultLogger } from '../utils/logger.js';
 
-export const MAX_ENQUEUE_PER_CYCLE = 200;
+export const MAX_ENQUEUE_PER_CYCLE = 1000;
 
 /**
  * Enqueue a high-priority hydrate job for every price row currently flagged

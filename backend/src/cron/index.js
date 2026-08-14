@@ -347,43 +347,55 @@ export function startCron({ catalogCrawlerEnabled = false, priceAlertsEnabled = 
   // pending placeholder for any tracked marketplace, enqueue a single
   // hydration job. Replaces the per-search re-hydration that used to
   // run on every catalog branch hit (S11.2). Bounded — only enqueues
-  // for rows updated > 7 days ago to avoid stepping on the worker.
-  if (catalogCrawlerEnabled) {
-    cron.schedule('30 2 * * *', async () => {
+  // Continuous Hydration Feeder — every 15 minutes: checks if the refresh_jobs
+  // queue is running low (< 3,000 pending) and feeds the next batch of unhydrated
+  // products so the refresh worker never starves and hydrates the 191k catalog continuously.
+  cron.schedule('*/15 * * * *', async () => {
     try {
       const db = getDatabase();
-      // Any row with needsHydration:true must be enqueued regardless of age.
-      // The previous 7-day gate excluded freshly-discovered rows entirely,
-      // leaving the queue starved after every catalog discovery run.
-      const rows = await db
-        .collection('products')
-        .find({ 'prices.needsHydration': true })
-        .project({ asin: 1, prices: 1 })
-        .limit(2000)
-        .toArray();
-      let enqueued = 0;
-      for (const row of rows) {
-        for (const price of row.prices || []) {
-          if (price.needsHydration) {
-            enqueue({
-              type: 'hydrate',
-              asin: row.asin,
-              marketplace: price.marketplace,
-              priority: PRIORITY.LOW,
-            }).catch(() => {});
-            enqueued += 1;
+      const pendingCount = await db.collection('refresh_jobs').countDocuments({
+        status: { $in: ['pending', 'in_progress'] },
+      });
+
+      if (pendingCount < 3000) {
+        const batchLimit = 5000;
+        const candidates = await db.collection('products')
+          .find({
+            $or: [
+              { 'prices.basePrice': null },
+              { 'prices.needsHydration': true },
+            ],
+          })
+          .project({ asin: 1, prices: 1 })
+          .limit(batchLimit)
+          .toArray();
+
+        let enqueued = 0;
+        for (const product of candidates) {
+          for (const m of ['DE', 'IT', 'FR', 'ES']) {
+            const p = (product.prices || []).find((row) => row.marketplace === m);
+            if (!p || p.basePrice === null || p.needsHydration === true) {
+              enqueue({
+                type: 'hydrate',
+                asin: product.asin,
+                marketplace: m,
+                priority: PRIORITY.LOW,
+                reason: 'continuous_feeder',
+              }).catch(() => {});
+              enqueued += 1;
+            }
           }
         }
+
+        if (enqueued > 0) {
+          logger.info({ pendingCount, enqueued }, 'Cron: continuous hydration feeder replenished queue');
+          await writeCronRunSuccess('continuous-hydration-feeder', { enqueued, pendingCount });
+        }
       }
-      if (enqueued > 0) {
-        logger.info({ enqueued }, 'Cron: catalog-sweep enqueued backfill hydrations');
-      }
-      await writeCronRunSuccess('catalog-sweep', { enqueued });
-    } catch (e) {
-      logger.error(e, 'Catalog-sweep cron failed');
+    } catch (err) {
+      logger.error({ err: err?.message }, 'Continuous hydration feeder cron failed');
     }
-    });
-  }
+  });
 
   // Daily 01:00 UTC: roll up yesterday's clickthrough_observations into
   // data_quality_daily and check the inferred-free-shipping FP rate.
@@ -545,12 +557,13 @@ export function startCron({ catalogCrawlerEnabled = false, priceAlertsEnabled = 
         const db = getDatabase();
         const cutoff = new Date(Date.now() - 6 * 3600 * 1000);
         const stale = await db.collection('products').find({
-          prices: { $elemMatch: { marketplace: { $in: ['DE', 'IT'] }, needsHydration: false, $or: [{ lastChecked: { $lt: cutoff } }, { basePrice: null }] } },
-        }).project({ asin: 1 }).limit(500).toArray();
+          prices: { $elemMatch: { marketplace: { $in: ['DE', 'IT', 'FR', 'ES'] }, needsHydration: false, $or: [{ lastChecked: { $lt: cutoff } }, { basePrice: null }] } },
+        }).project({ asin: 1 }).limit(1000).toArray();
         const asins = [...new Set(stale.map((p) => p.asin))];
+        const mps = ['DE', 'IT', 'FR', 'ES'];
         for (let i = 0; i < asins.length; i += 10) {
           const batch = asins.slice(i, i + 10);
-          for (const mp of ['DE', 'IT']) {
+          for (const mp of mps) {
             const prices = await hydrateBasePricesViaPaApi(batch, mp).catch(() => ({}));
             for (const [asin, data] of Object.entries(prices)) {
               await db.collection('products').updateOne(

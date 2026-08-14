@@ -78,9 +78,17 @@ const NON_PRODUCT_HINTS = [
   'guide', 'guia', 'guía', 'guida',
   'manual', 'manuel', 'manuale',
   'book', 'libro', 'livre', 'buch',
-  'ebook', 'kindle', 'paperback', 'hardcover',
+  'ebook', 'paperback', 'hardcover',
   'tutorial', 'cookbook', 'handbook',
 ];
+
+const FAST_QUERY_CACHE_TTL_MS = 30 * 1000;
+const FAST_QUERY_CACHE_MAX = 250;
+const fastQueryCache = new Map();
+
+export function clearFastQueryCache() {
+  fastQueryCache.clear();
+}
 
 // Accessory categories — when one of these tokens appears in a title and the
 // user did NOT ask for it, the listing is almost certainly the wrong intent.
@@ -1478,6 +1486,14 @@ router.get('/', searchRateLimiter, async (req, res) => {
   try {
     const db = getDatabase();
 
+    const fastKey = `${q.toLowerCase()}:${limit}:${offset}:${(marketplaceV.marketplaces || []).sort().join(',')}`;
+    const now = Date.now();
+    const fastHit = fastQueryCache.get(fastKey);
+    if (fastHit && now - fastHit.timestamp < FAST_QUERY_CACHE_TTL_MS) {
+      res.setHeader('X-Fast-Cache', 'HIT');
+      return res.json(fastHit.data);
+    }
+
     // 1. Search-cache lookup. Prefer the query-specific candidate cache over
     // broad catalog regex matches so pagination stays stable after hydration.
     // Cache-ahead-of-demand: every cache hit ships the wall-clock age so the
@@ -1521,7 +1537,7 @@ router.get('/', searchRateLimiter, async (req, res) => {
         ? await buildFallbackLinksFor(db, q, allFallbackMarketplaces)
         : undefined;
 
-      return res.json({
+      const responsePayload = {
         mode: 'scraped-cached',
         query: q,
         products: page.products,
@@ -1533,7 +1549,15 @@ router.get('/', searchRateLimiter, async (req, res) => {
         cachedAt: cachedHit.cachedAt.toISOString(),
         cacheAgeSeconds,
         filteredCount: intentFiltered.filteredCount,
-      });
+      };
+
+      if (fastQueryCache.size >= FAST_QUERY_CACHE_MAX) {
+        const oldest = fastQueryCache.keys().next().value;
+        if (oldest) fastQueryCache.delete(oldest);
+      }
+      fastQueryCache.set(fastKey, { timestamp: Date.now(), data: responsePayload });
+
+      return res.json(responsePayload);
     }
 
     // 2. Local catalog match. This is still paginated; otherwise any
@@ -1553,13 +1577,21 @@ router.get('/', searchRateLimiter, async (req, res) => {
       const page = pageProducts(catalogBatteryFiltered.products, offset, pageOpts);
 
       recordSearchOutcome({ mode: 'catalog' });
-      return res.json({
+      const responsePayload = {
         mode: 'catalog',
         query: q,
         products: page.products,
         pagination: page.pagination,
         filteredCount: catalogIntentFiltered.filteredCount + catalogBatteryFiltered.filteredCount,
-      });
+      };
+
+      if (fastQueryCache.size >= FAST_QUERY_CACHE_MAX) {
+        const oldest = fastQueryCache.keys().next().value;
+        if (oldest) fastQueryCache.delete(oldest);
+      }
+      fastQueryCache.set(fastKey, { timestamp: Date.now(), data: responsePayload });
+
+      return res.json(responsePayload);
     }
 
     // 3. Live scrape — gated by SCRAPER_ENABLED (P1-A in

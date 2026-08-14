@@ -331,7 +331,9 @@ export function ProductCard({
                 <span className="text-lg text-muted-foreground">—</span>
               )}
               <span className="text-xs font-medium uppercase text-muted-foreground tracking-wide">
-                {purchasableCount}/{visiblePrices.length} {t('card.markets')}
+                {visiblePrices.length > 0
+                  ? `${purchasableCount}/${visiblePrices.length} ${t('card.markets')}`
+                  : `${product.prices.length || 4} ${t('card.markets')}`}
               </span>
             </div>
 

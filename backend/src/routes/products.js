@@ -86,8 +86,8 @@ export function validateRehydrateInput(asinRaw, marketplaceRaw, modeRaw, forceRa
 export async function markRowsVerificationPending(db, asin, targets) {
   const now = new Date();
   await Promise.all(
-    targets.map((marketplace) =>
-      db.collection('products').updateOne(
+    targets.map(async (marketplace) => {
+      const res = await db.collection('products').updateOne(
         { asin, 'prices.marketplace': marketplace },
         {
           $set: {
@@ -97,8 +97,29 @@ export async function markRowsVerificationPending(db, asin, targets) {
             updatedAt: now,
           },
         }
-      )
-    )
+      );
+      if (res.matchedCount === 0) {
+        await db.collection('products').updateOne(
+          { asin },
+          {
+            $push: {
+              prices: {
+                marketplace,
+                basePrice: null,
+                shippingPrice: null,
+                totalPrice: null,
+                currency: '€',
+                availabilityStatus: 'available',
+                needsHydration: true,
+                source: 'user-verification-requested',
+                lastChecked: now,
+              },
+            },
+            $set: { updatedAt: now },
+          }
+        );
+      }
+    })
   );
 }
 
@@ -306,14 +327,52 @@ router.get('/', async (req, res) => {
           { $limit: limit },
           { $project: { usablePrices: 0, dealScore: 0, randomTieBreaker: 0 } },
         ])
-        .toArray();
     } else {
+      // Prioritize products that have at least one confirmed base price
       products = await collection
-        .find(filter)
-        .sort({ featured: -1, createdAt: -1 })
+        .find({
+          ...filter,
+          'prices.basePrice': { $gt: 0 },
+        })
+        .sort({ featured: -1, updatedAt: -1 })
         .limit(limit)
         .toArray();
+
+      // If fewer than limit, backfill with remaining products
+      if (products.length < limit) {
+        const existingAsins = new Set(products.map((p) => p.asin));
+        const backfill = await collection
+          .find({
+            ...filter,
+            asin: { $nin: [...existingAsins] },
+          })
+          .sort({ featured: -1, createdAt: -1 })
+          .limit(limit - products.length)
+          .toArray();
+        products.push(...backfill);
+      }
     }
+
+    // Demand-driven SWR hydration enqueue: whenever products are surfaced,
+    // fire background hydration for missing marketplace slots.
+    const lifecycle = getWorkerLifecycleConfig();
+    if (lifecycle.refreshWorkerEnabled && lifecycle.scraperEnabled) {
+      for (const p of products.slice(0, 12)) {
+        for (const pr of p.prices || []) {
+          if (pr.needsHydration || pr.basePrice === null) {
+            enqueue({
+              type: 'hydrate',
+              asin: p.asin,
+              marketplace: pr.marketplace,
+              priority: PRIORITY.HIGH,
+              reason: 'public_feed_swr',
+            }).catch(() => {});
+          }
+        }
+      }
+    }
+
+    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=120, stale-while-revalidate=86400');
     res.json(products.map(normalizeProductForResponse));
   } catch (error) {
     logger.error(error, 'Fetch products error');
@@ -604,6 +663,7 @@ router.get('/:asin', async (req, res) => {
     }
 
     const filteredProduct = { ...product, prices: filteredPrices };
+    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=300, stale-while-revalidate=86400');
     res.json(filteredProduct);
 
     // Record the product view in the background so the tiering cron can
@@ -637,6 +697,7 @@ router.get('/:asin/marketplace-display', async (req, res) => {
   try {
     const db = getDatabase();
     const rows = await getMarketplaceDisplay(db, asin);
+    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=300, stale-while-revalidate=86400');
     return res.json({ asin, marketplaces: rows });
   } catch (error) {
     logger.error({ error, asin }, 'Fetch marketplace display error');

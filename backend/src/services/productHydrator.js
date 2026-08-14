@@ -1932,12 +1932,42 @@ export async function hydrate(asin, marketplace, options = {}) {
         return offerResult;
       }
     }
+
+    // For items that are completely missing/discontinued from the catalog
+    if (availability === 'not_sold_here' || availability === 'hard_unavailable') {
+      return {
+        marketplace,
+        basePrice: null,
+        shippingPrice: null,
+        totalPrice: null,
+        currency: '€',
+        availabilityStatus: availability,
+        deliveryEstimate: null,
+        affiliateUrl: null,
+        lastChecked: new Date(),
+        needsHydration: false,
+        source: 'product-page',
+      };
+    }
+
+    // When availability is 'no_malta_shipping', the product is still listed and has
+    // a valid base price on Amazon. In V1 base price comparison, extract and preserve
+    // the basePrice so the comparison across DE, IT, FR, ES is visible.
+    let { basePrice: noDirectBasePrice, currency: noDirectCcy } = extractPrice($);
+    if (noDirectBasePrice === null && html) {
+      const sd = extractFromStructuredData(html);
+      if (sd.basePrice !== null) {
+        noDirectBasePrice = sd.basePrice;
+        noDirectCcy = sd.currency || noDirectCcy;
+      }
+    }
+
     return {
       marketplace,
-      basePrice: null,
+      basePrice: noDirectBasePrice,
       shippingPrice: null,
       totalPrice: null,
-      currency: '€',
+      currency: noDirectCcy ?? '€',
       availabilityStatus: availability,
       deliveryEstimate: null,
       affiliateUrl: null,
