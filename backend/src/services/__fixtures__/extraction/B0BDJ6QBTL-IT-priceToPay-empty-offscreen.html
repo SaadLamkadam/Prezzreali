@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><body>
+<!-- Cross-sell strip rendered earlier in document order. The naive fall-back
+     selector grabbed THIS €11.95. The fix scopes price extraction to the
+     #corePrice_feature_div / #apex_desktop containers and prefers the
+     .a-price.priceToPay child. -->
+<div id="similarities-1" class="a-section">
+  <span class="a-price"><span class="a-offscreen">€11.95</span></span>
+</div>
+
+<!-- The actual buy-box. .a-offscreen is intentionally empty (regression case);
+     visible price is composed from symbol + whole + fraction spans. The fix
+     falls back to the .a-price element's full .text() when .a-offscreen is
+     blank, which cheerio concatenates as "€97,02". -->
+<div id="corePrice_feature_div" class="a-section">
+  <span class="a-price priceToPay">
+    <span class="a-offscreen"></span>
+    <span class="a-price-symbol">€</span>
+    <span class="a-price-whole">97<span class="a-price-decimal">,</span></span>
+    <span class="a-price-fraction">02</span>
+  </span>
+</div>
+
+<div id="delivery-message" class="a-section">
+  Spedizione GRATUITA mercoledì, 7 maggio
+</div>
+
+<div id="availability">
+  <span class="a-color-success">Disponibile</span>
+</div>
+</body></html>

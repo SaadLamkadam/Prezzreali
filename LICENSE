@@ -1,0 +1,54 @@
+Copyright (c) 2026 PrezzReali — All Rights Reserved.
+
+PROPRIETARY AND CONFIDENTIAL
+
+This source code, the associated assets (including but not limited to images,
+logos, mascot artwork, copy, design system tokens, JSON-LD schema, translation
+dictionaries, and visual layouts), and the resulting compiled application
+("the Software") are the proprietary and confidential property of PrezzReali
+("the Owner").
+
+NO LICENSE IS GRANTED. The Software is made viewable for reference, audit, and
+review purposes only. By accessing, viewing, downloading, cloning, forking,
+caching, or otherwise interacting with this repository or its hosted output,
+you acknowledge and agree to the following:
+
+1. PROHIBITED USES — without prior written permission from the Owner you may
+   NOT:
+     a) copy, reproduce, modify, adapt, translate, port, distribute, sublicense,
+        sell, lease, or rent any part of the Software;
+     b) create derivative works of any kind based on the Software;
+     c) reverse engineer, decompile, or disassemble the Software, except to the
+        limited extent expressly permitted by applicable mandatory law;
+     d) use the Software, in whole or in part, to train, fine-tune, evaluate,
+        embed, or build any machine-learning or artificial-intelligence model;
+     e) use the visual design, brand assets, mascot, name "PrezzReali", or
+        product copy in any commercial or competing product;
+     f) scrape, crawl, mirror, frame, or republish the Software's hosted output
+        or any data served by it;
+     g) remove or obscure any copyright notice, attribution, or this LICENSE.
+
+2. NO WARRANTY — The Software is provided "AS IS", without warranty of any
+   kind, express or implied, including but not limited to merchantability,
+   fitness for a particular purpose, and non-infringement. In no event shall
+   the Owner be liable for any claim, damages, or other liability arising
+   from use of the Software.
+
+3. TRADEMARKS — The names "PrezzReali", the falcon mascot, and any related
+   logos are unregistered trademarks of the Owner, with intent to register.
+   Use of any such mark requires prior written permission.
+
+4. DATA RIGHTS — All scraped, aggregated, ranked, hydrated, or otherwise
+   processed data made available through the Software (including price,
+   shipping, delivery-estimate, and availability data) is the exclusive
+   property of the Owner. No license is granted to extract, copy, or reuse
+   such data outside of the Software's intended user-facing UI.
+
+5. CONTACT — For licensing enquiries, partnership requests, or permission to
+   use any part of the Software, contact: hello@prezzreali.mt
+
+This file is the entire legal notice governing the Software. Any deviation
+from these terms requires explicit, signed, written authorization from the
+Owner.
+
+PrezzReali — Malta, EU.

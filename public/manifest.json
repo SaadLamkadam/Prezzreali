@@ -1,0 +1,36 @@
+{
+  "name": "PrezzReali",
+  "short_name": "PrezzReali",
+  "description": "Compare Amazon EU prices delivered to Malta",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5efe6",
+  "theme_color": "#f5efe6",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["shopping", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Compare prices",
+      "short_name": "Compare",
+      "description": "Search and compare Amazon prices",
+      "url": "/compare",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+web: exec ./start.sh
+worker: exec node src/workers/refreshWorker.js

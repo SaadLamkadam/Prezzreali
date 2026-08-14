@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><body>
+<!-- Pre-2026-05-04 hallucination case: Amazon shows a delivery date for Malta
+     but no postage line. Pattern D used to return {price: 0, source: 'inferred'}
+     here, which then flowed into a "free shipping" delivered total. Now the
+     extractor must leave shipping unknown (price: null, source: null). -->
+<div id="delivery-message" class="a-section">
+  <span class="a-color-success">Delivery Tuesday, 13 May to Malta</span>
+</div>
+</body></html>

@@ -1,0 +1,547 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* PrezzReali Design System — "Maltese Receipt Detective"
+   Calm, dry, utility-first. Mediterranean petrol blue + limestone off-white,
+   receipt-stamp confirmation treatment, hairline uncertainty chips.
+   Source of truth: docs/DESIGN_TOKENS.md
+*/
+
+@layer base {
+  :root {
+    /* === Surface (limestone / off-white) === */
+    --bg: 41 41% 96%;                /* #FAF7EF */
+    --surface: 0 0% 100%;            /* #FFFFFF */
+    --surface-muted: 39 36% 92%;     /* #F3EEE3 */
+    --surface-stamp: 47 60% 95%;     /* #FBF6E8 — verified-delivered stamp area */
+
+    /* === Text === */
+    --text: 0 0% 9%;                 /* #171717 */
+    --text-muted: 36 6% 28%;         /* #4C4843 — darkened so muted-foreground/80 footer copy meets WCAG AA */
+
+    /* === Border === */
+    --border-token: 36 25% 82%;      /* #DDD4C4 */
+    --border-strong: 35 14% 67%;     /* #B7AEA0 */
+
+    /* === Primary (Mediterranean petrol) === */
+    --primary-token: 195 82% 31%;    /* #0E6F8F */
+    --primary-hover: 195 86% 24%;    /* #095A75 */
+    --primary-soft: 195 82% 31%;
+
+    /* === Trust / Warning / Danger / Info === */
+    --trust: 141 56% 28%;            /* #1F6F3A — darkened to meet >=4.5:1 on success/10 tint (A11Y-006) */
+    --trust-soft: 141 56% 28%;
+    --warning-token: 35 71% 42%;     /* #B7791F */
+    --danger: 1 49% 43%;             /* #A13A39 — darkened to meet >=4.5:1 on destructive/10 tint (A11Y-009) */
+    --info: 211 29% 43%;             /* #4E6E8E */
+
+    /* === Accent coin (savings only) === */
+    --accent-coin: 41 90% 57%;       /* #F5B82E */
+
+    /* === Inert === */
+    --muted-token: 39 35% 87%;       /* #E9E2D2 */
+
+    /* === shadcn semantic mapping === */
+    --background: var(--bg);
+    --foreground: var(--text);
+    --card: var(--surface);
+    --card-foreground: var(--text);
+    --popover: var(--surface);
+    --popover-foreground: var(--text);
+    --primary: var(--primary-token);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--surface-muted);
+    --secondary-foreground: var(--text);
+    --muted: var(--muted-token);
+    --muted-foreground: var(--text-muted);
+    --accent: var(--primary-soft);
+    --accent-foreground: var(--primary-token);
+    --destructive: var(--danger);
+    --destructive-foreground: 0 0% 100%;
+    --warning: var(--warning-token);
+    --warning-foreground: 0 0% 100%;
+    --success: var(--trust);
+    --success-foreground: 0 0% 100%;
+    --border: var(--border-token);
+    --input: var(--border-token);
+    --ring: var(--primary-token);
+
+    /* === Typography === */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-display: var(--font-sans);
+    --font-body: var(--font-sans);
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    --text-xs:   clamp(0.6875rem, 0.66rem + 0.10vw, 0.75rem);
+    --text-sm:   clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+    --text-base: clamp(0.9375rem, 0.90rem + 0.20vw, 1rem);
+    --text-lg:   clamp(1.0625rem, 1.00rem + 0.30vw, 1.125rem);
+    --text-xl:   clamp(1.1875rem, 1.10rem + 0.50vw, 1.25rem);
+    --text-2xl:  clamp(1.375rem,  1.20rem + 0.80vw, 1.5rem);
+    --text-3xl:  clamp(1.625rem,  1.30rem + 1.50vw, 1.875rem);
+    --text-4xl:  clamp(2rem,      1.50rem + 2.00vw, 2.5rem);
+    --text-5xl:  var(--text-4xl); /* legacy alias — capped at 4xl */
+
+    --line-height-tight: 1.15;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.65;
+
+    --font-light: 300;
+    --font-normal: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    --font-black: 700; /* mapped down — no extra-black weight in the new system */
+
+    /* === Spacing === */
+    --space-0: 0;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    --space-32: 8rem;
+
+    /* === Radius (smaller, more receipt-like) === */
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;
+    --radius: var(--radius-md);
+
+    /* === Shadow (stamped paper, not lifted card) === */
+    --shadow-xs: 0 1px 1px 0 hsl(0 0% 0% / 0.04);
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.05);
+    --shadow-md: 0 2px 6px -2px hsl(0 0% 0% / 0.06);
+    --shadow-lg: 0 6px 16px -8px hsl(0 0% 0% / 0.10);
+    --shadow-xl: var(--shadow-lg);
+
+    /* === Tactile borders === */
+    --border-hairline: 1px solid hsl(var(--border) / 0.3);
+    --border-soft: 1px solid hsl(var(--border) / 0.5);
+    --border-normal: 1px solid hsl(var(--border));
+
+    /* === Sidebar (legacy shadcn slot — mapped to new tokens) === */
+    --sidebar-background: var(--bg);
+    --sidebar-foreground: var(--text);
+    --sidebar-primary: var(--primary-token);
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: var(--surface-muted);
+    --sidebar-accent-foreground: var(--text-muted);
+    --sidebar-border: var(--border-token);
+    --sidebar-ring: var(--primary-token);
+
+    /* === Layout === */
+    --content-narrow: 640px;
+    --content-default: 1024px;
+    --content-wide: 1280px;
+    --content-max-width: var(--content-default);
+    --content-narrow-width: var(--content-narrow);
+    --content-column: min(100% - 2rem, var(--content-max-width));
+    --content-gutter-mobile: 1rem;
+    --content-gutter-desktop: 2rem;
+    --header-height-mobile: 56px;
+    --header-height-desktop: 72px;
+
+    /* === Motion ===
+       All product animation should reference these tokens, not hard-coded ms values.
+       Invariant: motion must clarify state; never imply certainty data does not support. */
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 280ms;
+    --motion-stagger: 35ms;
+    --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.2, 0, 0, 1.1);
+  }
+
+  .dark {
+    --bg: 213 14% 8%;                /* #101418 */
+    --surface: 210 16% 11%;          /* #171C21 */
+    --surface-muted: 210 18% 15%;    /* #20272E */
+    --surface-stamp: 207 25% 16%;    /* #1E2932 */
+
+    --text: 42 33% 93%;              /* #F4F1EA */
+    --text-muted: 35 16% 70%;        /* #C0B7A8 */
+
+    --border-token: 213 14% 26%;     /* #3A434D */
+    --border-strong: 211 11% 40%;    /* #5A6571 */
+
+    --primary-token: 195 56% 50%;    /* #39A3C7 */
+    --primary-hover: 195 60% 60%;
+    --primary-soft: 195 56% 50%;
+
+    --trust: 148 41% 56%;            /* #5FBF8F */
+    --trust-soft: 148 41% 56%;
+    --warning-token: 38 62% 57%;     /* #D6A24A */
+    --danger: 0 65% 66%;
+    --info: 212 41% 69%;
+
+    --accent-coin: 41 79% 57%;
+    --muted-token: 213 14% 18%;
+
+    --background: var(--bg);
+    --foreground: var(--text);
+    --card: var(--surface);
+    --card-foreground: var(--text);
+    --popover: var(--surface);
+    --popover-foreground: var(--text);
+    --primary: var(--primary-token);
+    --primary-foreground: 213 14% 8%;
+    --secondary: var(--surface-muted);
+    --secondary-foreground: var(--text);
+    --muted: var(--muted-token);
+    --muted-foreground: var(--text-muted);
+    --accent: var(--primary-soft);
+    --accent-foreground: var(--primary-token);
+    --destructive: var(--danger);
+    --destructive-foreground: 0 0% 100%;
+    --warning: var(--warning-token);
+    --warning-foreground: 213 14% 8%;
+    --success: var(--trust);
+    --success-foreground: 213 14% 8%;
+    --border: var(--border-token);
+    --input: var(--border-token);
+    --ring: var(--primary-token);
+
+    --shadow-xs: 0 1px 1px 0 hsl(0 0% 0% / 0.30);
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.35);
+    --shadow-md: 0 2px 6px -2px hsl(0 0% 0% / 0.40);
+    --shadow-lg: 0 6px 16px -8px hsl(0 0% 0% / 0.50);
+    --shadow-xl: var(--shadow-lg);
+
+    --sidebar-background: var(--bg);
+    --sidebar-foreground: var(--text);
+    --sidebar-primary: var(--primary-token);
+    --sidebar-primary-foreground: 213 14% 8%;
+    --sidebar-accent: var(--surface-muted);
+    --sidebar-accent-foreground: var(--text-muted);
+    --sidebar-border: var(--border-token);
+    --sidebar-ring: var(--primary-token);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-size: var(--text-base);
+    line-height: var(--line-height-normal);
+    font-weight: var(--font-normal);
+    position: relative;
+  }
+
+  /* Reduced motion: kill all non-essential transitions and animations.
+     State changes still happen instantly — the user still gets feedback. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-fast: 0.01ms;
+      --motion-base: 0.01ms;
+      --motion-slow: 0.01ms;
+      --motion-stagger: 0.01ms;
+      --ease-emphasized: var(--ease-standard);
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Typography — calmer, no display weight blowups */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    font-weight: var(--font-semibold);
+    line-height: var(--line-height-tight);
+    letter-spacing: -0.015em;
+    color: hsl(var(--foreground));
+  }
+
+  h1 { font-size: var(--text-3xl); font-weight: var(--font-bold); }
+  h2 { font-size: var(--text-2xl); font-weight: var(--font-semibold); }
+  h3 { font-size: var(--text-xl);  font-weight: var(--font-semibold); }
+  h4 { font-size: var(--text-lg);  font-weight: var(--font-semibold); }
+  h5 { font-size: var(--text-base);font-weight: var(--font-semibold); }
+  h6 { font-size: var(--text-sm);  font-weight: var(--font-semibold); }
+
+  p {
+    line-height: var(--line-height-relaxed);
+    margin-bottom: var(--space-4);
+  }
+
+  small, .text-sm { font-size: var(--text-sm); }
+  strong, .font-semibold { font-weight: var(--font-semibold); }
+
+  a {
+    color: hsl(var(--primary));
+    text-decoration: none;
+    transition: color var(--motion-fast) var(--motion-ease-out);
+    border-bottom: 1px solid transparent;
+  }
+
+  a:hover {
+    color: hsl(var(--primary-hover));
+    border-bottom-color: hsl(var(--primary) / 0.3);
+  }
+
+  input, textarea, select {
+    transition: border-color var(--motion-base) var(--motion-ease-out),
+                box-shadow var(--motion-base) var(--motion-ease-out);
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+    color: hsl(var(--foreground));
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+}
+
+@layer components {
+  /* Buttons — restrained, tactile, no display-font show-off */
+  .btn {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded;
+    font-family: var(--font-sans);
+    font-weight: var(--font-semibold);
+    font-size: var(--text-base);
+    transition: background-color var(--motion-fast) var(--motion-ease-out),
+                border-color var(--motion-fast) var(--motion-ease-out),
+                color var(--motion-fast) var(--motion-ease-out);
+    border: var(--border-hairline);
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground border-primary;
+    @apply hover:bg-accent hover:border-accent;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground border-secondary;
+    @apply hover:bg-muted;
+  }
+
+  .btn-outline {
+    @apply bg-transparent text-foreground border;
+    @apply hover:bg-secondary;
+  }
+
+  .btn-sm { @apply px-4 py-2 text-sm; }
+  .btn-lg { @apply px-8 py-3 text-lg; }
+
+  /* Cards — receipt-paper surface, hairline border, soft shadow */
+  .card-editorial {
+    @apply bg-card rounded-md border;
+    border-color: hsl(var(--border) / 0.5);
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--motion-base) var(--motion-ease-out),
+                box-shadow var(--motion-base) var(--motion-ease-out);
+  }
+
+  .card-editorial:hover {
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-editorial-lg { @apply card-editorial p-8; }
+  .card-editorial-md { @apply card-editorial p-6; }
+  .card-editorial-sm { @apply card-editorial p-4; }
+
+  /* Inputs */
+  .input-editorial {
+    @apply w-full px-4 py-2.5 rounded bg-card text-foreground;
+    border: var(--border-hairline);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    transition: border-color var(--motion-base) var(--motion-ease-out),
+                box-shadow var(--motion-base) var(--motion-ease-out);
+  }
+
+  .input-editorial:hover { border-color: hsl(var(--border)); }
+  .input-editorial:focus {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+  }
+
+  /* Badge system — quiet status chips, NOT loud coupon badges.
+     Confirmed and estimated MUST look different. */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium;
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    border: 1px solid hsl(var(--border));
+  }
+
+  .badge-confirmed {
+    background-color: hsl(var(--trust) / 0.12);
+    color: hsl(var(--trust));
+    border: 1px solid hsl(var(--trust) / 0.35);
+    font-weight: var(--font-semibold);
+  }
+
+  .badge-estimated {
+    background-color: transparent;
+    color: hsl(var(--warning));
+    border: 1px dashed hsl(var(--warning) / 0.5);
+    font-weight: var(--font-medium);
+  }
+
+  .badge-pending {
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    border: 1px solid hsl(var(--border));
+    font-weight: var(--font-medium);
+  }
+
+  .badge-info {
+    background-color: hsl(var(--info) / 0.10);
+    color: hsl(var(--info));
+    border: 1px solid hsl(var(--info) / 0.30);
+  }
+
+  /* Legacy shadcn-compat aliases */
+  .badge-success {
+    background-color: hsl(var(--success) / 0.12);
+    color: hsl(var(--success));
+    border: 1px solid hsl(var(--success) / 0.35);
+  }
+  .badge-warning {
+    background-color: transparent;
+    color: hsl(var(--warning));
+    border: 1px dashed hsl(var(--warning) / 0.5);
+  }
+  .badge-destructive {
+    background-color: hsl(var(--destructive) / 0.10);
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.30);
+  }
+
+  /* Receipt-stamp — used to mark verified Malta delivery rows */
+  .receipt-stamp {
+    @apply inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm;
+    background-color: hsl(var(--surface-stamp));
+    color: hsl(var(--trust));
+    border: 1px solid hsl(var(--trust) / 0.35);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Confirmed price row — solid, slightly lifted off the receipt surface */
+  .row-confirmed {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--trust) / 0.35);
+  }
+
+  /* Estimated/uncertain row — hairline, dashed, muted */
+  .row-estimated {
+    background-color: hsl(var(--surface) / 0.6);
+    border: 1px dashed hsl(var(--border));
+    color: hsl(var(--text-muted));
+  }
+
+  /* Typography helpers (unchanged names for backwards compatibility) */
+  .display-md { @apply text-3xl; font-family: var(--font-sans); font-weight: var(--font-bold); }
+  .display-sm { @apply text-2xl; font-family: var(--font-sans); font-weight: var(--font-bold); }
+  .headline-lg { @apply text-xl;  font-family: var(--font-sans); font-weight: var(--font-semibold); }
+  .headline-md { @apply text-lg;  font-family: var(--font-sans); font-weight: var(--font-semibold); }
+  .body-base { @apply text-base; line-height: var(--line-height-relaxed); }
+  .body-sm   { @apply text-sm;   line-height: var(--line-height-normal); }
+  .text-muted { @apply text-muted-foreground; }
+  .tabular-figures { font-variant-numeric: tabular-nums; }
+
+  .label-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: var(--font-medium);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .label-eyebrow-dark {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: var(--font-medium);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--foreground));
+  }
+
+  .price-display {
+    font-family: var(--font-sans);
+    font-weight: var(--font-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .product-title {
+    font-family: var(--font-sans);
+    font-weight: var(--font-medium);
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  .hairline {
+    border: 0;
+    border-top: 1px solid hsl(var(--border) / 0.6);
+  }
+
+  .hairline-soft {
+    border: 0;
+    border-top: 1px solid hsl(var(--border) / 0.3);
+  }
+
+  .content-width   { @apply w-full max-w-3xl mx-auto; }
+  .content-narrow  { @apply w-full max-w-2xl mx-auto; }
+  .content-editorial { @apply px-4 sm:px-6 lg:px-8; }
+
+  .border-hairline { border: var(--border-hairline); }
+  .border-soft     { border: var(--border-soft); }
+
+  .focus-ring {
+    @apply outline-none;
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12), 0 0 0 1px hsl(var(--primary));
+  }
+
+  .transition-editorial {
+    transition: background-color var(--motion-base) var(--motion-ease-out),
+                border-color var(--motion-base) var(--motion-ease-out),
+                color var(--motion-base) var(--motion-ease-out);
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "@context": "https://www.w3.org/ns/odrl.jsonld",
+  "@type": "Policy",
+  "uid": "https://prezzreali.mt/.well-known/tdm.json",
+  "policy_id": "prezzreali-tdm-2026",
+  "issued": "2026-01-01",
+  "issuer": {
+    "name": "PrezzReali",
+    "url": "https://prezzreali.mt",
+    "contact": "hello@prezzreali.mt"
+  },
+  "rights_holder": "PrezzReali",
+  "applies_to": "https://prezzreali.mt/*",
+  "permission": [],
+  "prohibition": [
+    {
+      "action": "tdm:textAndDataMining",
+      "scope": "https://prezzreali.mt/*",
+      "purpose": [
+        "training",
+        "fine_tuning",
+        "evaluation",
+        "embedding_generation",
+        "machine_learning",
+        "generative_ai",
+        "commercial_use",
+        "redistribution"
+      ]
+    },
+    {
+      "action": "ai:training",
+      "scope": "https://prezzreali.mt/*"
+    },
+    {
+      "action": "data:scraping",
+      "scope": "https://prezzreali.mt/api/*"
+    }
+  ],
+  "legal_basis": [
+    "EU Directive 2019/790 (DSM Directive), Article 4 — Reservation of rights for text and data mining",
+    "Maltese Copyright Act, Chapter 415 of the Laws of Malta",
+    "All Rights Reserved under Berne Convention"
+  ],
+  "tdm_reservation": "1",
+  "machine_readable_signal": "X-Robots-Tag: noai, noimageai",
+  "license_inquiries": "hello@prezzreali.mt",
+  "notes": "This opt-out applies to all PrezzReali content: source HTML, JSON API responses, images, mascot artwork, copy text, design tokens, JSON-LD schema, translation dictionaries, and any data served from this domain. Use of any such content for AI training, model evaluation, or text-and-data mining without prior written authorisation from PrezzReali is prohibited and infringes on rights reserved under EU and Maltese law."
+}

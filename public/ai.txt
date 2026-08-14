@@ -1,0 +1,66 @@
+# PrezzReali — AI / Machine Learning Opt-Out
+# https://prezzreali.mt
+# Issued: 2026
+# Standard: spawning.ai ai.txt format
+#
+# All content on this domain is © 2026 PrezzReali — All Rights Reserved.
+# We DO NOT consent to the use of our content, data, design, or assets for
+# training, fine-tuning, evaluating, embedding, or otherwise developing any
+# machine-learning, generative-AI, or large-language-model system.
+#
+# This opt-out is asserted under:
+#   • EU Copyright Directive (DSM 2019/790), Article 4 (TDM rights reservation)
+#   • Maltese Copyright Act (Chapter 415 of the Laws of Malta)
+#   • The unregistered-but-claimed trademarks "PrezzReali" and the falcon mascot
+
+User-Agent: *
+Disallow: /
+
+# Specific AI training crawlers — explicitly denied
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: ChatGPT-User
+Disallow: /
+
+User-Agent: OAI-SearchBot
+Disallow: /
+
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: Claude-Web
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: CCBot
+Disallow: /
+
+User-Agent: cohere-ai
+Disallow: /
+
+User-Agent: PerplexityBot
+Disallow: /
+
+User-Agent: Google-Extended
+Disallow: /
+
+User-Agent: Applebot-Extended
+Disallow: /
+
+User-Agent: Meta-ExternalAgent
+Disallow: /
+
+User-Agent: Bytespider
+Disallow: /
+
+User-Agent: ImagesiftBot
+Disallow: /
+
+User-Agent: Diffbot
+Disallow: /
+
+# Contact for licensing enquiries
+Contact: hello@prezzreali.mt

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Google Search Console verification -->
+    <meta name="google-site-verification" content="dkNsKmBGowsVCqek9kyBkAVj1HVSdW59tfFEY68Lx1E" />
+
+    <!-- Primary Meta Tags -->
+    <title>PrezzReali - Compare Amazon EU Prices Delivered to Malta</title>
+    <meta name="description" content="Compare Amazon prices across DE, IT, FR and ES with Malta shipping shown when verified. See what you would actually pay, not just the product price." />
+    <meta name="author" content="PrezzReali" />
+    <meta name="theme-color" content="#f5efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1a14" media="(prefers-color-scheme: dark)" />
+    <meta name="copyright" content="© 2026 PrezzReali — All Rights Reserved." />
+    <meta name="rights" content="All Rights Reserved" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <!-- Explicitly opt out of AI training -->
+    <meta name="googlebot" content="index, follow, max-image-preview:large" />
+    <meta name="bingbot" content="index, follow" />
+    <meta name="GPTBot" content="noai, noimageai" />
+    <meta name="ChatGPT-User" content="noai" />
+    <meta name="ClaudeBot" content="noai, noimageai" />
+    <meta name="anthropic-ai" content="noai" />
+    <meta name="CCBot" content="noai, noimageai" />
+    <meta name="Google-Extended" content="noai" />
+    
+    <!-- Malta-specific geo targeting -->
+    <meta name="geo.region" content="MT" />
+    <meta name="geo.placename" content="Malta" />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://prezzreali.mt/" />
+
+    <!-- hreflang for multilingual SEO -->
+    <link rel="alternate" hreflang="en" href="https://prezzreali.mt/" />
+    <link rel="alternate" hreflang="it" href="https://prezzreali.mt/" />
+    <link rel="alternate" hreflang="mt" href="https://prezzreali.mt/" />
+    <link rel="alternate" hreflang="es" href="https://prezzreali.mt/" />
+    <link rel="alternate" hreflang="x-default" href="https://prezzreali.mt/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://prezzreali.mt/" />
+    <meta property="og:title" content="PrezzReali — Compare Amazon EU prices delivered to Malta" />
+    <meta property="og:description" content="Compare Amazon DE, IT, FR and ES prices with Malta shipping shown when verified. Honest. Transparent. Built for Malta." />
+    <meta property="og:image" content="https://prezzreali.mt/icon-512.png" />
+    <meta property="og:locale" content="en_MT" />
+    <meta property="og:locale:alternate" content="it_IT" />
+    <meta property="og:locale:alternate" content="mt_MT" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:site_name" content="PrezzReali" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://prezzreali.mt/" />
+    <meta name="twitter:title" content="PrezzReali — Compare Amazon EU prices delivered to Malta" />
+    <meta name="twitter:description" content="Compare Amazon DE, IT, FR and ES prices with Malta shipping shown when verified." />
+    <meta name="twitter:image" content="https://prezzreali.mt/icon-512.png" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="PrezzReali" />
+    <meta name="application-name" content="PrezzReali" />
+
+    <!-- Favicon (mascot) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Theme bootstrap: applies dark mode before paint to avoid FOUC -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('pr_theme');
+          // Light by default — only go dark when the user explicitly chose it.
+          // (Design rule: do not auto-default to dark from the OS preference.)
+          var dark = stored === 'dark';
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <!-- Umami Cloud — privacy-first, cookieless, GDPR-clean analytics -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="8514e432-8860-4845-9b95-be0faed4995c"></script>
+
+    <!-- Static JSON-LD: present in raw HTML for crawlers that do not execute JS -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"PrezzReali","url":"https://prezzreali.mt","logo":"https://prezzreali.mt/prezzreali-logo.png","description":"Compare Amazon EU prices delivered to Malta — check available DE, IT, FR, and ES offers with delivery shown when verified.","areaServed":{"@type":"Country","name":"Malta"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://prezzreali.mt/contact"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PrezzReali","url":"https://prezzreali.mt","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://prezzreali.mt/compare?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

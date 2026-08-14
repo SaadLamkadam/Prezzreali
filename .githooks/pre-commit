@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Pre-commit gate. Refuses to record a commit that breaks:
+#   1. TypeScript types (frontend app project)
+#   2. Frontend test suite (vitest)
+#   3. Backend test suite (node:test)
+#
+# Triggered by `git commit`. To bypass in an emergency:
+#   git commit --no-verify
+# (NEVER bypass for prod-bound branches.)
+set -e
+
+REPO=$(git rev-parse --show-toplevel)
+cd "$REPO"
+
+echo "[pre-commit] 1/3 TypeScript ..."
+npx tsc --noEmit -p tsconfig.app.json --pretty false
+
+echo "[pre-commit] 2/3 Frontend tests ..."
+npx vitest run --reporter=dot
+
+echo "[pre-commit] 3/3 Backend tests ..."
+( cd backend && find src -name "*.test.js" -print0 | xargs -0 node --test --test-reporter=dot )
+
+echo "[pre-commit] all checks passed."

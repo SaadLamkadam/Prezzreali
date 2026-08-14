@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "project": "malta-price-compare",
+    "product": "PrezzReali",
+    "version": "1.0.0",
+    "registry_version": "1",
+    "generated": "2026-05-08",
+    "description": "Machine-readable module, route, and field registry for PrezzReali"
+  },
+
+  "deployments": {
+    "frontend": {
+      "platform": "Vercel",
+      "framework": "React 18 + Vite",
+      "entry": "src/main.tsx"
+    },
+    "backend": {
+      "platform": "Railway",
+      "framework": "Node.js 20 + Express 4",
+      "entry": "backend/src/server.js",
+      "port": 5001
+    },
+    "database": {
+      "platform": "MongoDB Atlas",
+      "connection_var": "MONGODB_URI"
+    }
+  },
+
+  "modules": [
+    {
+      "id": "search-route",
+      "name": "Search Route",
+      "file": "backend/src/routes/search.js",
+      "lines": 1663,
+      "status": "ACTIVE",
+      "owns": ["search pipeline", "cache lookup", "ranking", "pagination", "SSE stream", "I9 enforcement"],
+      "key_exports": [
+        "validateQuery",
+        "relevanceScore",
+        "rankProducts",
+        "dedupeVariants",
+        "filterRelevant",
+        "pageProducts",
+        "normalizeProductForResponse",
+        "normalizeMarketplacePrice",
+        "refreshSearchCacheFor",
+        "buildSearchStatusSnapshot"
+      ],
+      "key_constants": {
+        "SEARCH_CACHE_VERSION": 4,
+        "SEARCH_TTL_MS": 3600000,
+        "DEFAULT_LIMIT": 20,
+        "MAX_LIMIT": 100,
+        "TRACKED_MARKETPLACES": ["DE", "IT", "FR", "ES"],
+        "DEFAULT_SCRAPE_MARKETPLACES": ["DE", "IT"]
+      },
+      "invariants_enforced": ["I4", "I7", "I8"]
+    },
+    {
+      "id": "products-route",
+      "name": "Products Route",
+      "file": "backend/src/routes/products.js",
+      "status": "ACTIVE",
+      "owns": ["product CRUD", "rehydration endpoint", "honeypot filtering", "deal score aggregation"],
+      "invariants_enforced": ["I6"],
+      "key_exports": ["validateRehydrateInput", "markRowsVerificationPending"]
+    },
+    {
+      "id": "refresh-worker",
+      "name": "Refresh Worker",
+      "file": "backend/src/workers/refreshWorker.js",
+      "status": "ACTIVE",
+      "owns": ["hydration job drain", "concurrency control", "error classification", "backoff"],
+      "key_constants": {
+        "MAX_CONCURRENT_PER_MARKETPLACE": 2,
+        "MAX_RETRIES": 5,
+        "CAPTCHA_BACKOFF_MS": 300000,
+        "DEFAULT_BACKOFF_MS": 30000
+      },
+      "key_exports": ["shouldSkipAsFresh", "classifyErrorReason"]
+    },
+    {
+      "id": "product-hydrator",
+      "name": "Product Hydrator",
+      "file": "backend/src/services/productHydrator.js",
+      "status": "ACTIVE",
+      "owns": ["Amazon page fetching", "price extraction", "shipping detection", "availability parsing", "Malta egress routing"],
+      "env_vars": ["DUMP_HYDRATION_FAILURES", "PROXY_HOST", "PROXY_PORT", "PROXY_USERNAME", "PROXY_PASSWORD"]
+    },
+    {
+      "id": "refresh-queue",
+      "name": "Refresh Queue",
+      "file": "backend/src/services/refreshQueue.js",
+      "status": "ACTIVE",
+      "owns": ["job enqueue", "priority management", "starvation boost", "idempotency"],
+      "key_constants": {
+        "PRIORITY_CRITICAL": 200,
+        "PRIORITY_HIGH": 100,
+        "PRIORITY_NORMAL": 50,
+        "PRIORITY_LOW": 10,
+        "STARVATION_BOOST_THRESHOLD_MS": 30000
+      }
+    },
+    {
+      "id": "truth-first-engine",
+      "name": "TruthFirstEngine",
+      "file": "backend/src/engines/truth-first-engine.js",
+      "status": "ACTIVE",
+      "owns": ["discovery pipeline", "ASIN resolution", "validation"],
+      "known_gaps": [
+        {
+          "id": "G1",
+          "description": "_getMockDiscoveryCandidates at line 562 has no production guard. Fake ASINs can leak.",
+          "severity": "P0",
+          "fix": "Add if (process.env.NODE_ENV === 'production') return []; as first line of _getMockDiscoveryCandidates"
+        }
+      ]
+    },
+    {
+      "id": "product-resolver",
+      "name": "ProductResolver",
+      "file": "backend/src/engines/product-resolver.js",
+      "status": "ACTIVE",
+      "owns": ["output normalization", "exchange rate conversion", "shipping cost estimation"],
+      "known_gaps": [
+        {
+          "id": "G2",
+          "description": "Exchange rates hardcoded: EUR=1.0, GBP=1.21, USD=0.92. Will drift over time.",
+          "severity": "P0",
+          "fix": "Integrate live exchange rate API or weekly cron to update rates"
+        }
+      ]
+    },
+    {
+      "id": "amazon-session",
+      "name": "AmazonSession",
+      "file": "backend/src/services/amazonSession.js",
+      "status": "ACTIVE",
+      "owns": ["session management", "circuit breaker", "request routing via Malta proxy"],
+      "notes": "Circuit breaker is in-memory only. Resets on server restart."
+    },
+    {
+      "id": "cron",
+      "name": "Cron Jobs",
+      "file": "backend/src/cron/index.js",
+      "status": "ACTIVE",
+      "owns": ["all scheduled jobs"],
+      "schedules": [
+        { "job": "metrics_flush", "interval": "every 5min" },
+        { "job": "hot_lane_refresh", "interval": "every 30min" },
+        { "job": "marketplace_sweep_DE", "interval": "hourly at :00" },
+        { "job": "marketplace_sweep_ES", "interval": "hourly at :15" },
+        { "job": "marketplace_sweep_FR", "interval": "hourly at :30" },
+        { "job": "marketplace_sweep_IT", "interval": "hourly at :45" },
+        { "job": "stale_product_refresh", "interval": "daily 01:00 UTC" },
+        { "job": "failed_job_reclaim", "interval": "daily 02:30 UTC" },
+        { "job": "catalog_build_from_misses", "interval": "daily 03:00 UTC" },
+        { "job": "catalog_crawl", "interval": "daily 04:00 UTC" },
+        { "job": "canary_check_DE", "interval": "every 6h" },
+        { "job": "canary_check_IT", "interval": "every 6h +90min" },
+        { "job": "canary_check_FR", "interval": "every 6h +3h" },
+        { "job": "canary_check_ES", "interval": "every 6h +4.5h" },
+        { "job": "hot_query_derivation", "interval": "weekly Sunday 04:00 UTC" }
+      ]
+    },
+    {
+      "id": "affiliate-config",
+      "name": "Affiliate Config",
+      "file": "backend/src/config/affiliate.js",
+      "status": "ACTIVE",
+      "owns": ["affiliate tag validation", "tag lookup by marketplace"],
+      "env_vars": ["AMAZON_AFFILIATE_TAG_DE", "AMAZON_AFFILIATE_TAG_IT", "AMAZON_AFFILIATE_TAG_FR", "AMAZON_AFFILIATE_TAG_ES"],
+      "notes": "All 4 env vars required in production. Missing any one throws on startup."
+    },
+    {
+      "id": "malta-egress",
+      "name": "Malta Egress Config",
+      "file": "backend/src/config/maltaEgress.js",
+      "status": "ACTIVE",
+      "owns": ["egress assertion on startup"],
+      "env_vars": ["PROXY_HOST", "PROXY_PORT", "PROXY_USERNAME", "PROXY_PASSWORD", "ALLOW_NON_MALTA_EGRESS"],
+      "notes": "Throws on startup in production if proxy not configured."
+    },
+    {
+      "id": "catalog-crawler",
+      "name": "Catalog Crawler",
+      "file": "backend/src/workers/catalogCrawler.js",
+      "status": "ACTIVE",
+      "owns": ["catalog growth", "seed URL crawling", "search miss processing"],
+      "known_gaps": [
+        {
+          "id": "G4",
+          "description": "No unit tests. Broken URL patterns produce no new products silently.",
+          "severity": "P1"
+        }
+      ]
+    },
+    {
+      "id": "frontend-compare",
+      "name": "Compare Page",
+      "file": "src/pages/Compare.tsx",
+      "status": "ACTIVE",
+      "owns": ["search UX", "hydration progress display", "filter interaction", "mode state machine"],
+      "modes": ["default", "discovery-exploration", "discovery-transition", "comparison"],
+      "hooks_used": ["useProducts", "useFilteredProducts", "useUrlFilters", "useHydrationTimeout", "useCompareSearchPolling"]
+    },
+    {
+      "id": "search-scoring",
+      "name": "Frontend Search Scoring",
+      "file": "src/lib/searchScoring.ts",
+      "status": "ACTIVE",
+      "owns": ["client-side relevance scoring", "accessory/refurb penalties"],
+      "notes": "Must not contradict backend ranking for unfiltered results."
+    },
+    {
+      "id": "discovery-engine-ts",
+      "name": "Discovery Engine (frontend)",
+      "file": "src/lib/discoveryEngine.ts",
+      "status": "OWNERSHIP_UNCLEAR",
+      "known_gaps": [
+        {
+          "id": "G7",
+          "description": "Unclear if this is a type file, mirror, or independent implementation. May diverge from backend.",
+          "severity": "P1"
+        }
+      ]
+    },
+    {
+      "id": "supabase-functions",
+      "name": "Supabase Edge Functions",
+      "file": "supabase/functions/",
+      "status": "ORPHANED",
+      "known_gaps": [
+        {
+          "id": "G3",
+          "description": "These are legacy from an earlier Supabase architecture. Current production does not use them.",
+          "severity": "P1",
+          "fix": "Either delete or document which (if any) are still active"
+        }
+      ]
+    }
+  ],
+
+  "collections": [
+    {
+      "name": "products",
+      "purpose": "Product catalog with prices",
+      "key_fields": ["asin", "title", "prices", "_honeypot"],
+      "indexes": ["asin (unique)", "marketplace+asin"]
+    },
+    {
+      "name": "refresh_jobs",
+      "purpose": "Hydration job queue",
+      "key_fields": ["asin", "marketplace", "status", "priority", "retries"],
+      "indexes": ["status+priority (compound, descending)", "asin+marketplace+status (unique)"]
+    },
+    {
+      "name": "search_cache",
+      "purpose": "Cached search results with 1hr TTL",
+      "key_fields": ["query", "version", "marketplaces", "results", "expiresAt"],
+      "indexes": ["query+version+marketplaces (unique)", "expiresAt (TTL index)"],
+      "notes": "Version=4. Increment SEARCH_CACHE_VERSION to invalidate all cached entries."
+    },
+    {
+      "name": "search_misses",
+      "purpose": "Log of queries that returned zero results",
+      "key_fields": ["query", "createdAt"]
+    },
+    {
+      "name": "cron_runs",
+      "purpose": "Log of cron job executions",
+      "key_fields": ["cronName", "startedAt", "finishedAt", "status"]
+    },
+    {
+      "name": "affiliate_configs",
+      "purpose": "Affiliate tag configuration per marketplace",
+      "key_fields": ["marketplace", "tag", "enabled"]
+    },
+    {
+      "name": "delivery_cache",
+      "purpose": "Cached Malta delivery costs",
+      "key_fields": ["asin", "marketplace", "shippingPrice", "cachedAt"]
+    },
+    {
+      "name": "analytics",
+      "purpose": "User interaction events",
+      "key_fields": ["eventType", "query", "asin", "marketplace", "resultPosition", "sessionId", "createdAt"]
+    }
+  ],
+
+  "api_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/search",
+      "file": "backend/src/routes/search.js",
+      "auth": false,
+      "rate_limit": "60/min + 600/15min",
+      "params": ["q", "marketplaces", "sort", "limit", "cursor"],
+      "returns": "paginated product list with prices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/search/stream/:cacheKey",
+      "file": "backend/src/routes/search.js",
+      "auth": false,
+      "protocol": "SSE",
+      "purpose": "Hydration progress updates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "file": "backend/src/routes/products.js",
+      "auth": false,
+      "purpose": "Public product listing (honeypots excluded)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/products/rehydrate",
+      "file": "backend/src/routes/products.js",
+      "auth": false,
+      "purpose": "User-triggered price recheck"
+    },
+    {
+      "method": "POST",
+      "path": "/api/products/ingest",
+      "file": "backend/src/routes/products.js",
+      "auth": false,
+      "purpose": "Public URL submission for new products"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "file": "backend/src/routes/health.js",
+      "auth": false,
+      "purpose": "Health check endpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/telemetry",
+      "file": "backend/src/routes/telemetry.js",
+      "auth": "ADMIN_SECRET",
+      "purpose": "Operational metrics"
+    }
+  ],
+
+  "frontend_routes": [
+    { "path": "/", "component": "Index", "file": "src/pages/Index.tsx", "public": true },
+    { "path": "/compare", "component": "Compare", "file": "src/pages/Compare.tsx", "public": true },
+    { "path": "/product/:slug", "component": "Product", "file": "src/pages/Product.tsx", "public": true },
+    { "path": "/how-it-works", "component": "HowItWorks", "file": "src/pages/HowItWorks.tsx", "public": true },
+    { "path": "/about/data-quality", "component": "DataQuality", "file": "src/pages/DataQuality.tsx", "public": true },
+    { "path": "/amazon-delivery-malta", "component": "AmazonDeliveryMalta", "file": "src/pages/AmazonDeliveryMalta.tsx", "public": true },
+    { "path": "/amazon-cheapest-malta", "component": "AmazonCheapestMalta", "file": "src/pages/AmazonCheapestMalta.tsx", "public": true },
+    { "path": "/donate", "component": "Donate", "file": "src/pages/Donate.tsx", "public": true },
+    { "path": "/contact", "component": "Contact", "file": "src/pages/Contact.tsx", "public": true },
+    { "path": "/admin-login", "component": "AdminLogin", "file": "src/pages/AdminLogin.tsx", "public": true },
+    { "path": "/admin-prezzreali", "component": "Admin", "file": "src/pages/Admin.tsx", "auth": true },
+    { "path": "*", "component": "NotFound", "file": "src/pages/NotFound.tsx", "public": true }
+  ],
+
+  "price_fields": [
+    {
+      "field": "basePrice",
+      "type": "number | null",
+      "source": "Amazon product page scrape",
+      "can_be_null": true,
+      "null_when": "hard_unavailable or extraction failure",
+      "invariant": "null when availabilityStatus is hard_unavailable (I5)"
+    },
+    {
+      "field": "shippingPrice",
+      "type": "number | null",
+      "source": "Amazon product page scrape",
+      "can_be_null": true,
+      "null_when": "shipping hidden until checkout, no_malta_shipping, hard_unavailable"
+    },
+    {
+      "field": "totalPrice",
+      "type": "number | null",
+      "source": "Computed from basePrice + shippingPrice",
+      "can_be_null": true,
+      "null_when": "shippingPriceSource is not 'confirmed' or 'cart-simulated'",
+      "invariant": "NEVER set when shippingPriceSource is estimated/inferred/missing (I4)"
+    },
+    {
+      "field": "shippingPriceSource",
+      "type": "string",
+      "values": ["confirmed", "cart-simulated", "inferred", "estimated", "checkout-only", "missing", "stale", "marketplace-inferred", "weight-tariff-estimated", "crowdsourced-click"],
+      "verified_sources": ["confirmed", "cart-simulated"],
+      "note": "Only confirmed and cart-simulated qualify for totalPrice computation"
+    },
+    {
+      "field": "availabilityStatus",
+      "type": "string",
+      "values": ["available", "restricted", "no_malta_shipping", "hard_unavailable", "not_sold_here"]
+    },
+    {
+      "field": "freshnessScore",
+      "type": "string",
+      "values": ["fresh", "ok", "stale", "expired"],
+      "bands": {
+        "fresh": "< 30 minutes",
+        "ok": "30–90 minutes",
+        "stale": "90–180 minutes",
+        "expired": ">= 180 minutes"
+      },
+      "computed_at": "API response time in normalizeMarketplacePrice",
+      "file": "backend/src/routes/search.js:319"
+    }
+  ],
+
+  "invariants": [
+    { "id": "I1", "rule": "A stale price must never look fresh", "file": "backend/src/routes/search.js:319", "test": "CacheFreshnessChip.test.tsx" },
+    { "id": "I2", "rule": "Missing unit size must never produce a fake unit price", "file": "src/lib/products/helpers.ts", "test": "helpers.test.ts" },
+    { "id": "I3", "rule": "Cheapest listed price is not cheapest verified price", "file": "backend/src/routes/search.js:744", "test": "search.test.js" },
+    { "id": "I4", "rule": "totalPrice must never be shown for estimated shipping", "file": "backend/src/routes/search.js:306", "test": "product-resolver.invariants.test.js" },
+    { "id": "I5", "rule": "hard_unavailable products must have null prices", "file": "backend/src/services/productHydrator.js", "test": "product-resolver.invariants.test.js" },
+    { "id": "I6", "rule": "Honeypot products must not appear in public listings", "file": "backend/src/routes/products.js:189", "test": "products.test.js" },
+    { "id": "I7", "rule": "Affiliate URLs only for purchasable rows", "file": "backend/src/routes/search.js:337", "test": "ProductCard.test.tsx" },
+    { "id": "I8", "rule": "Query validation before any scrape or DB query", "file": "backend/src/routes/search.js:150", "test": "search.test.js" },
+    { "id": "I9", "rule": "Mock data in TruthFirstEngine must never appear in production", "file": "backend/src/engines/truth-first-engine.js:562", "status": "GAP - no production guard present", "test": "discoveryEngine.invariants.test.ts" },
+    { "id": "I10", "rule": "Mobile users must complete the core comparison flow", "file": "e2e/mobile-iphone.spec.ts", "test": "mobile-iphone.spec.ts" }
+  ],
+
+  "known_gaps": [
+    { "id": "G1", "severity": "P0", "description": "TruthFirstEngine._getMockDiscoveryCandidates has no production guard", "file": "backend/src/engines/truth-first-engine.js:562" },
+    { "id": "G2", "severity": "P0", "description": "Exchange rates hardcoded in product-resolver.js", "file": "backend/src/engines/product-resolver.js:43" },
+    { "id": "G3", "severity": "P1", "description": "Supabase Edge Functions are orphaned/unreachable", "file": "supabase/functions/" },
+    { "id": "G4", "severity": "P1", "description": "RESOLVED: catalogCrawler.js has unit coverage", "file": "backend/src/workers/catalogCrawler.js", "status": "resolved" },
+    { "id": "G5", "severity": "P1", "description": "Alert email delivery not verified in dev", "file": "backend/src/cron/index.js:333" },
+    { "id": "G6", "severity": "P1", "description": "SurveyBanner disabled but not deleted", "file": "src/App.tsx:21" },
+    { "id": "G7", "severity": "P1", "description": "src/lib/discoveryEngine.ts relationship to backend engine unclear", "file": "src/lib/discoveryEngine.ts" },
+    { "id": "G8", "severity": "P1", "description": "Delivery quote system unclear (quotes.js vs productHydrator.js)", "file": "backend/src/routes/quotes.js" },
+    { "id": "G9", "severity": "P1", "description": "src/lib/productionFeaturesOverview.ts deleted, may be imported", "status": "deleted" },
+    { "id": "G10", "severity": "P2", "description": "Accessibility automation exists; manual WCAG and locale coverage remain partial", "status": "partial" },
+    { "id": "G11", "severity": "P2", "description": "No load/stress tests" },
+    { "id": "G12", "severity": "P2", "description": "k8s manifests may be out of date", "file": "k8s/" },
+    { "id": "G13", "severity": "P2", "description": "Cron job stagger hardcoded", "file": "backend/src/cron/index.js" },
+    { "id": "G14", "severity": "P2", "description": "PA API client present but integration is partial", "file": "backend/src/services/paApiClient.js" },
+    { "id": "G15", "severity": "P2", "description": "No Lighthouse CI / Core Web Vitals enforcement" },
+    { "id": "G16", "severity": "P2", "description": "Visual regression snapshots may be stale", "file": "e2e/visual-regression.spec.ts-snapshots/" }
+  ]
+}

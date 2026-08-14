@@ -1,0 +1,73 @@
+{
+  "functions": {
+    "api/cron/crawl.js": {
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    { "path": "/api/cron/crawl?marketplace=DE", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/crawl?marketplace=IT", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/crawl?marketplace=FR", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/crawl?marketplace=ES", "schedule": "0 8 * * *" },
+    { "path": "/api/cron/crawl?marketplace=DE&mode=sitemap", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/crawl?marketplace=IT&mode=sitemap", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/crawl?marketplace=FR&mode=sitemap", "schedule": "0 7 * * *" },
+    { "path": "/api/cron/crawl?marketplace=ES&mode=sitemap", "schedule": "0 9 * * *" }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "www.prezzreali.mt" }],
+      "status": 301,
+      "headers": {
+        "Location": "https://prezzreali.mt/$1"
+      }
+    },
+    {
+      "src": "/assets/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "X-DNS-Prefetch-Control": "on",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-W/RqlOqPl17++vlQ+FpqqLrryNHyxJ/aE6wBbfOBH4o=' https://va.vercel-scripts.com https://js.stripe.com https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://prezzreali.mt https://www.prezzreali.mt https://malta-price-compare-production.up.railway.app https://vitals.vercel-insights.com https://api.stripe.com https://*.ingest.de.sentry.io https://*.ingest.sentry.io https://cloud.umami.is https://gateway.umami.is; frame-src https://js.stripe.com; object-src 'none'; base-uri 'self';"
+      },
+      "continue": true
+    },
+    {
+      "src": "/api/cron/crawl",
+      "dest": "/api/cron/crawl"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "https://malta-price-compare-production.up.railway.app/api/$1"
+    },
+    {
+      "src": "/cheapest-amazon-for-(.*)-in-malta",
+      "dest": "https://malta-price-compare-production.up.railway.app/cheapest-amazon-for-$1-in-malta"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "https://malta-price-compare-production.up.railway.app/sitemap.xml"
+    },
+    { "handle": "filesystem" },
+    {
+      "src": "^/(compare|product/.+|admin-login|admin-prezzreali|donate|contact|how-it-works|about|about/data-quality|amazon-delivery-malta|amazon-cheapest-malta|amazon-malta-shopping|privacy|terms|affiliate-disclosure)$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/index.html"
+    }
+  ]
+}

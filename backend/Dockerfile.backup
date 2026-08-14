@@ -1,0 +1,17 @@
+FROM mongo:7.0
+
+# Install cron + rclone (single binary, handles B2 natively)
+RUN apt-get update && apt-get install -y --no-install-recommends curl cron unzip && \
+    curl -fsSL https://rclone.org/install.sh | bash && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/backup-mongo.sh /backup-mongo.sh
+RUN chmod +x /backup-mongo.sh
+
+# Run daily at 02:00 UTC — after catalog-sweep (02:30) is the main job,
+# so backing up at 02:00 captures a clean state before nightly writes.
+RUN echo "0 2 * * * root /backup-mongo.sh >> /var/log/mpc-backup.log 2>&1" \
+    > /etc/cron.d/mpc-backup && \
+    chmod 0644 /etc/cron.d/mpc-backup
+
+CMD ["cron", "-f"]

@@ -1,0 +1,163 @@
+services:
+  # Frontend service - React + Vite application
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5001}
+        VITE_ANALYTICS_ENDPOINT: ${VITE_ANALYTICS_ENDPOINT:-http://localhost:5001/api/analytics}
+        VITE_SCRAPER_ENDPOINT: ${VITE_SCRAPER_ENDPOINT:-http://localhost:5001/api/discover}
+    container_name: malta-price-compare-frontend
+    ports:
+      - "${FRONTEND_PORT:-3001}:3000"
+    env_file:
+      - .env.production
+    environment:
+      - NODE_ENV=production
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:5001}
+      - VITE_ANALYTICS_ENDPOINT=${VITE_ANALYTICS_ENDPOINT:-http://localhost:5001/api/analytics}
+      - VITE_SCRAPER_ENDPOINT=${VITE_SCRAPER_ENDPOINT:-http://localhost:5001/api/discover}
+    depends_on:
+      - backend
+    networks:
+      - malta-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Backend service - Analytics, scraper, and utility endpoints
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: malta-price-compare-backend
+    ports:
+      - "${BACKEND_PORT:-5001}:5000"
+    env_file:
+      - .env.production
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=${MONGODB_URI}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - ENABLE_SCRAPER=true
+      - SCRAPER_TIMEOUT=${SCRAPER_TIMEOUT:-30000}
+      - CACHE_TTL=${CACHE_TTL:-3600000}
+      - AMAZON_AFFILIATE_TAG_DE=mt010203-21
+      - AMAZON_AFFILIATE_TAG_IT=mt010203-21
+      - AMAZON_AFFILIATE_TAG_FR=mt010203-21
+      - AMAZON_AFFILIATE_TAG_ES=mt010203-21
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGINS=http://localhost:3001,http://localhost:3000,http://localhost:5173,http://localhost:8080,https://prezzreali.mt,https://www.prezzreali.mt,https://saadsirius.github.io
+      - FRONTEND_URL=${FRONTEND_URL:-https://prezzreali.mt}
+      - STRIPE_SECRET_KEY=sk_test_dummy_key_for_testing
+      - STRIPE_WEBHOOK_SECRET=whsec_test_dummy_secret
+      - ALLOW_NON_MALTA_EGRESS=true
+      - DUMP_HYDRATION_FAILURES=${DUMP_HYDRATION_FAILURES:-0}
+    depends_on:
+      - mongo
+    networks:
+      - malta-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - backend-logs:/app/logs
+      - ./backend/dev-captures:/app/dev-captures
+
+  # MongoDB for storing analytics events and cache
+  mongo:
+    image: mongo:7.0
+    container_name: malta-price-compare-mongo
+    ports:
+      - "${MONGODB_PORT:-27017}:27017"
+    env_file:
+      - .env.production
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGODB_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD}
+      - MONGO_INITDB_DATABASE=malta-price-compare
+    volumes:
+      - mongo-data:/data/db
+      - ./backend/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - malta-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    healthcheck:
+      # Write probe: inserting + deleting a doc fails immediately when the disk
+      # is full, catching silent data-loss that a read-only 'ping' misses.
+      # df check: fails if /data/db disk usage exceeds 90% so Docker marks the
+      # container unhealthy before writes start failing.
+      test: ["CMD-SHELL", "mongosh --quiet -u \"$$MONGO_INITDB_ROOT_USERNAME\" -p \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval \"try{var p=db.getSiblingDB('admin').getCollection('_hp');p.insertOne({ts:Date.now()});p.deleteMany({})}catch(e){quit(1)};db.adminCommand('ping').ok||quit(1)\" && df /data/db | awk 'NR==2{gsub(/%/,\"\");if($$5+0>90){print \"DISK FULL \"$$5\"%\";exit 1}}'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # Daily MongoDB backup → Backblaze B2.
+  # Requires BACKUP_B2_BUCKET, BACKUP_B2_KEY_ID, BACKUP_B2_APP_KEY in
+  # .env.production. Set BACKUP_DRY_RUN=true to test without uploading.
+  backup:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.backup
+    container_name: malta-price-compare-backup
+    env_file:
+      - .env.production
+    environment:
+      - MONGODB_HOST=mongo
+      - MONGODB_PORT=27017
+      - MONGODB_DB=${MONGODB_DB:-malta-price-compare}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - malta-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+networks:
+  malta-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
+    driver: local
+  backend-logs:
+    driver: local

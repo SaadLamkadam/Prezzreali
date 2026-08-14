@@ -1,0 +1,46 @@
+name: Swarm Catalog Crawl
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      seed_limit:
+        description: 'Seeds per marketplace'
+        required: false
+        default: '60'
+
+jobs:
+  crawl:
+    name: Crawl ${{ matrix.marketplace }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        marketplace: [DE, IT, FR, ES]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install deps
+        working-directory: backend
+        run: npm ci
+
+      - name: Run swarm crawl
+        working-directory: backend
+        timeout-minutes: 10
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MARKETPLACE: ${{ matrix.marketplace }}
+          SEED_LIMIT: ${{ github.event.inputs.seed_limit || '60' }}
+          CATALOG_MAX_PAGES: '3'
+          LOG_LEVEL: info
+          NODE_ENV: production
+        run: node src/scripts/swarm-crawl.js

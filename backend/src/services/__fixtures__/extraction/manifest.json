@@ -1,0 +1,23 @@
+{
+  "$comment": "Each entry pins the expected extractor output for an HTML snapshot in this directory. New fixtures should come from dev-captures/ (DUMP_HYDRATION_FAILURES=1) and document the regression they pin. The runner is in extraction.regression.test.js.",
+  "fixtures": [
+    {
+      "file": "B0BDJ6QBTL-IT-priceToPay-empty-offscreen.html",
+      "description": "AirPods 3 / amazon.it — buy-box .priceToPay has empty .a-offscreen child; price lives in symbol/whole/fraction spans. Naive selector fell through to a cross-sell at €11.95. Pin €97.02.",
+      "expected": {
+        "basePrice": 97.02,
+        "shippingPriceSource": "confirmed",
+        "shippingPrice": 0,
+        "availabilityStatus": "available"
+      }
+    },
+    {
+      "file": "delivery-date-only-no-postage.html",
+      "description": "Delivery date stated, no postage line. Pattern D used to fire 'inferred free'; post-2026-05-04 must leave shipping unknown.",
+      "expected": {
+        "shippingPrice": null,
+        "shippingPriceSource": null
+      }
+    }
+  ]
+}

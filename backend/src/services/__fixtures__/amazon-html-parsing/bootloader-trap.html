@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bootloader trap fixture — Amazon HTML Parsing Rule</title>
+<!--
+  Canonical fixture for the Amazon HTML Parsing Rule (CLAUDE.md).
+
+  Amazon's real PDP responses inject ~200kB of bootloader JS in the <head>
+  that contains the literal string '<body' (and other HTML fragments) inside
+  templated strings. Any naive extractor that uses html.indexOf('<body') to
+  skip the JS preamble will land *inside this JS block* and scan the wrong
+  half of the document.
+
+  Two distinct trap markers exist below:
+
+    SCRIPT_TRAP_MARKER    sits inside a <script> block, after the literal
+                          '<body' string. Should NEVER appear in extracted
+                          content.
+
+    REAL_BODY_MARKER      sits inside the real <body>. SHOULD appear in
+                          extracted content.
+
+  Plus an authentic Malta delivery line so the same fixture also exercises
+  the Malta context verifier's positive path.
+-->
+<script>
+  // Amazon's actual bootloader does this — templated HTML strings stitched
+  // together at parse time. The literal '<body' inside this string fools
+  // html.indexOf('<body'); the literal '</body>' similarly fools naive
+  // boundary detection.
+  var aPageStart = (new Date()).getTime();
+  var pageTemplate =
+    '<body class="a-page">' +
+    '<div id="navbar">' + 'SCRIPT_TRAP_MARKER' + '</div>' +
+    '</body>';
+  window._amazonBootloaderTemplate = pageTemplate;
+</script>
+<style>
+  .price { color: red; }
+  /* '<body' inside a CSS comment shouldn't fool a CSS-aware extractor either */
+</style>
+</head>
+<body id="dp" class="a-aui">
+  <noscript>
+    Some marketing text. '<body' here is also inside a non-content element.
+  </noscript>
+  <div id="ppd">
+    <div id="centerCol">
+      <h1 id="title">Test product</h1>
+      <span id="priceblock">€38.81</span>
+    </div>
+    <div id="deliveryBlockMessage">
+      <div class="a-section">
+        REAL_BODY_MARKER — Delivery to Malta from Amazon.de.
+        Lieferung nach Malta.
+      </div>
+    </div>
+  </div>
+  <script>
+    // Trailing inline JS — also contains '<body' literals to confirm the
+    // extractor strips trailing <script> blocks, not just leading ones.
+    var trailingTemplate = '<body class="should-be-ignored"></body>';
+  </script>
+</body>
+</html>
