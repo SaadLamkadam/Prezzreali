@@ -10,9 +10,11 @@ Find products on Amazon EU marketplaces and verify they're actually deliverable 
 
 ### Local Development with Docker
 
+**Live Deployment:** [prezzreali.mt](https://prezzreali.mt) (Vercel Serverless Functions comparing Amazon DE, IT, FR, and ES prices with Malta shipping labeled at checkout).
+
 ```bash
 # Clone repository
-git clone <YOUR_REPO_URL>
+git clone https://github.com/SaadLamkadam/malta-price-compare.git
 cd malta-price-compare
 
 # Start all services (frontend, backend, MongoDB)
