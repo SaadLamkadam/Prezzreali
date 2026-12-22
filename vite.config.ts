@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 
 // Defense-in-depth deny-list for the dev server. Vite happily serves
 // /.git/config, /package.json, and other repo metadata at request time;
@@ -65,7 +64,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [denyListPlugin(), react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [denyListPlugin(), react()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

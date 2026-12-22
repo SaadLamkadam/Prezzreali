@@ -20,6 +20,8 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test
       - name: Build frontend
         run: pnpm run build
       - name: Smoke test serverless API

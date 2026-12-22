@@ -1,15 +1,13 @@
 # Changelog
 
-## v0.1.0 (2026-05-04)
+## 1.2.0 - 2026-12-22
 
-Initial beta release.
+- Renamed repository and local project from `malta-price-compare` to `Prezzreali`.
+- Replaced dropped Railway proxy with a self-contained Vercel Serverless gateway (`api/v1.js`).
+- Added BuyBox-scoped 4-country (`DE`, `IT`, `FR`, `ES`) Amazon EU snapshot with median outlier filtering.
+- Added multilingual condition classification (`new`, `refurbished`, `renewed`, `open-box`, `used`) across EN, DE, IT, FR, and ES.
+- Decluttered root documentation, removed duplicate lockfiles and template artifacts, and standardized CI on `pnpm`.
 
-- Amazon EU price comparison for Malta (DE, IT, FR, ES marketplaces)
-- Interstitial click-through with affiliate tagging
-- PA API scaffold for live hydration
-- Featured deals homepage
-- Compare flow with load-more pagination
-- Railway backend deployment
-- Vercel frontend deployment
-- Quality gate CI (typecheck, vitest, bundle size, invariants)
-- Production smoke monitor (15-min canary)
+## 1.0.0 - 2026-08-14
+
+- Initial public release of PrezzReali frontend, crawler backend, and verification suites.
