@@ -28,3 +28,10 @@ PrezzReali serves a static React 18 / TypeScript SPA backed by a single Vercel S
 ## Security Headers
 
 Configured in `vercel.json`: strict `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`. The Vite dev server also enforces a sensitive-path deny-list mirroring production.
+
+## Key Engineering Decisions and Trade-Offs
+
+- **Zero-DB serverless vs always-on Express/Mongo:** Replaced idle backend hosting cost with Vercel Edge `s-maxage=60, stale-while-revalidate=300`, warm-instance LRU caching, and a verified 4-store BuyBox snapshot fallback.
+- **BuyBox-only extraction plus `0.55x` to `1.85x` median filter:** Prevents cheap accessory carousels on a flagship product page from distorting cross-country price comparisons.
+- **Multilingual condition classification:** Prevents `Ricondizionato` (IT), `Reconditionne` (FR), `Reacondicionado` (ES), and `Generaluberholt` (DE) refurbished listings from impersonating brand-new stock.
+- **3.5s `AbortController` per store with graceful degradation:** Never blocks the shopper or returns `5xx` when an EU marketplace rate-limits a serverless IP.
