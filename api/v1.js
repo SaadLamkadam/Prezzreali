@@ -52,12 +52,12 @@ function parseEur(raw) {
   return Number.isFinite(n) && n >= 0.5 && n <= 20000 ? Math.round(n * 100) / 100 : null;
 }
 
-function detectCondition(title) {
+export function detectCondition(title) {
   const lower = String(title || '').toLowerCase();
-  if (/\b(refurbished|reconditioned)\b/.test(lower)) return 'refurbished';
-  if (/\brenewed\b/.test(lower)) return 'renewed';
-  if (/\bopen[\s-]?box\b/.test(lower)) return 'open-box';
-  if (/\b(pre[\s-]?owned|second[\s-]?hand|used)\b/.test(lower)) return 'used';
+  if (/(refurbished|reconditioned|ricondizionato|reconditionn[eé]|reacondicionado|general[üu]berholt)/i.test(lower)) return 'refurbished';
+  if (/(renewed|erneuert|rinnovato|renouvel[eé]|renovado)/i.test(lower)) return 'renewed';
+  if (/(open[\s-]?box|warehouse\s+deals|seconda\s+mano)/i.test(lower)) return 'open-box';
+  if (/\b(pre[\s-]?owned|second[\s-]?hand|used|usato|usado|occasion|gebraucht)\b/i.test(lower)) return 'used';
   return 'new';
 }
 
@@ -367,8 +367,13 @@ export default async function handler(req, res) {
     const q = (params.get('q') || '').trim().toLowerCase();
     const category = (params.get('category') || '').trim().toLowerCase();
     const featured = params.get('featured') === 'true';
+    const deals = params.get('deals') === 'true';
     let items = CATALOG_SNAPSHOT;
     if (featured) items = items.filter((p) => p.featured);
+    if (deals) {
+      const multiNew = items.filter((p) => p.condition === 'new' && p.prices.length >= 2);
+      if (multiNew.length > 0) items = multiNew;
+    }
     if (category) items = items.filter((p) => (p.category || '').toLowerCase() === category);
     if (q) items = items.filter((p) => p.canonicalTitle.toLowerCase().includes(q));
     return res.status(200).json(items.slice(0, limit));

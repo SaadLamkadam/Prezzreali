@@ -11,13 +11,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: npm
-      - name: Install deps
-        run: npm ci --legacy-peer-deps
+          node-version: '22'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Build frontend
-        run: npm run build
+        run: pnpm run build
       - name: Smoke test serverless API
-        run: node --input-type=module -e "import h from './api/v1.js'; const mk=(u)=>({req:{url:u,headers:{host:'prezzreali.mt'}},res:{statusCode:200,headers:{},setHeader(k,v){this.headers[k]=v;},status(c){this.statusCode=c;return this;},json(d){this.body=d;return this;},send(d){this.body=d;return this;},end(){return this;}}}); for (const p of ['/api/health','/api/stats','/api/products?limit=4','/sitemap.xml']){const {req,res}=mk(p); await h(req,res); if(res.statusCode!==200) throw new Error(p+' -> '+res.statusCode);} console.log('API_SMOKE_OK');"
+        run: |
+          node --input-type=module -e "
+            import h, { detectCondition } from './api/v1.js';
+            if (detectCondition('AirPods Pro (Ricondizionato)') !== 'refurbished') throw new Error('Italian refurbished check failed');
+            if (detectCondition('Casque (Reconditionné)') !== 'refurbished') throw new Error('French refurbished check failed');
+            const mk=(u)=>({req:{url:u,headers:{host:'prezzreali.mt'}},res:{statusCode:200,headers:{},body:null,setHeader(k,v){this.headers[k]=v;},status(c){this.statusCode=c;return this;},json(d){this.body=d;return this;},send(d){this.body=d;return this;},end(){return this;}}});
+            for (const p of ['/api/health','/api/stats','/api/products?deals=true&limit=6','/sitemap.xml']) {
+              const {req,res}=mk(p);
+              await h(req,res);
+              if(res.statusCode!==200) throw new Error(p+' -> '+res.statusCode);
+              if(p==='/api/stats') {
+                const m=res.body.pricesByMarketplace;
+                console.log('MARKETPLACE_COUNTS:', m);
+                if(!(m.DE>0 && m.IT>0 && m.FR>0 && m.ES>0)) throw new Error('Missing marketplace coverage: '+JSON.stringify(m));
+              }
+            }
+            console.log('API_SMOKE_OK');
+          "

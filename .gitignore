@@ -48,3 +48,4 @@ backend/test-results/
 
 # Local docker-compose override (created for local container smoke).
 docker-compose.override.yml
+.env*
